@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>シムちくわシティ 〜ネットワーク遅延＆待ち行列の街づくりラボ〜</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body class="sim-body">
+    <header class="sim-header">
+        <div class="sim-brand">
+            <span class="sim-badge">高校情報I・第5＆6章 // シムシティ×アクトレイザー二層街づくりラボ</span>
+            <h1>🏙️ シムちくわシティ</h1>
+        </div>
+        <div class="sim-actions">
+            <button type="button" class="btn-sim-tool pink" onclick="examModal.open()">📝 共通テスト演習(6問)</button>
+            <button type="button" class="btn-sim-tool gold" onclick="LegoCalc.toggle()">🧮 電卓</button>
+            <button type="button" class="btn-sim-tool" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-audio" class="btn-sim-tool" onclick="toggleAudio()">🔇 消音</button>
+        </div>
+    </header>
+
+    <main class="sim-main">
+        <!-- ==================== タイトル画面 ==================== -->
+        <section id="screen-title" class="screen active">
+            <div class="sim-card">
+                <div class="sim-ribbon">ACTRAISER × SIMCITY // SKY DESIGN &amp; GROUND SEAMLESS BUG BATTLE</div>
+                <div class="hero-media-wrap">
+                    <img src="./hero_sim.jpg" alt="虚無ちくわ市長とボクバナナ都市計画技師" class="hero-img">
+                </div>
+                <div class="mutter-box">
+                    <span class="mutter-tag">🍢 虚無ちくわ市長＆🍌 ボクバナナ技師のぼやき</span>
+                    <p>「上空からルータとレジを置いてRCIメーターを全部80%にしたら、地上に降りてパケット渋滞バグを3連撃破して帰るちく…」</p>
+                </div>
+                <div class="sim-intro-grid">
+                    <div class="si-box"><strong>☁️ 上空モード（シムシティ風）</strong><span>予算内でルータ・サーバー・レジ・FWを配置しRCI需要3指標を80%以上へ！</span></div>
+                    <div class="si-box"><strong>⚔️ 地上降臨（アクトレイザー×クロノ風）</strong><span>画面切替ゼロのシームレス緊急バトルで渋滞・待ち行列・外れ値バグを撃破！</span></div>
+                </div>
+                <button type="button" class="btn-start lego-pulse-guide" onclick="startCity()">🏗️ ちくわ市長に就任して街をつくる！</button>
+            </div>
+        </section>
+
+        <!-- ==================== 街づくり＆シームレス地上戦画面 ==================== -->
+        <section id="screen-play" class="screen">
+            <div class="sim-topbar">
+                <span class="sim-pill gold">💰 残り予算：<strong id="sim-budget" class="mono">500</strong> G</span>
+                <span class="sim-pill cyan">👥 市民人口：<strong id="sim-pop" class="mono">1,200</strong> 人</span>
+                <span class="sim-pill green" id="sim-phase-pill">☁️ PHASE 1：上空マップ設計</span>
+                <button type="button" class="btn-sim-tool" onclick="resetCityGrid()">↺ 街をリセット</button>
+            </div>
+
+            <div class="sim-workspace">
+                <!-- 左端：シムシティ風ツールパレット -->
+                <aside class="tool-palette">
+                    <div class="pal-title">🛠️ 建築パレット</div>
+                    <button type="button" class="pal-btn active" data-tool="router" onclick="selectTool('router')">
+                        <span class="pal-ico">📡</span>
+                        <div><strong>ルータ</strong><small>100G / 遅延改善+28</small></div>
+                    </button>
+                    <button type="button" class="pal-btn" data-tool="server" onclick="selectTool('server')">
+                        <span class="pal-ico">🖥️</span>
+                        <div><strong>並列サーバー</strong><small>150G / 遅延+18・処理+24</small></div>
+                    </button>
+                    <button type="button" class="pal-btn" data-tool="shop" onclick="selectTool('shop')">
+                        <span class="pal-ico">🏪</span>
+                        <div><strong>コンビニ窓口</strong><small>120G / 行列解消+32</small></div>
+                    </button>
+                    <button type="button" class="pal-btn" data-tool="fw" onclick="selectTool('fw')">
+                        <span class="pal-ico">🛡️</span>
+                        <div><strong>ファイアウォール</strong><small>100G / 保安・満足+35</small></div>
+                    </button>
+                    <button type="button" class="pal-btn pal-erase" data-tool="erase" onclick="selectTool('erase')">
+                        <span class="pal-ico">🚧</span>
+                        <div><strong>撤去(返金)</strong><small>予算を全額戻す</small></div>
+                    </button>
+                </aside>
+
+                <!-- 中央：街グリッド ＆ クロノ風シームレス地上戦パネル -->
+                <div class="city-center">
+                    <div class="mutter-box compact">
+                        <span class="mutter-tag">🍌 バナナ都市計画技師のレポート</span>
+                        <p id="advisor-msg">「左のパレットから施設を選んで下の空き地をタップ！右の <strong>R(通信)・C(行列)・I(保安)</strong> をぜんぶ <strong>80%以上</strong> にしよう！」</p>
+                    </div>
+
+                    <div id="city-grid" class="city-grid" aria-label="街づくりマップ"></div>
+
+                    <!-- ⚔️ アクトレイザー地上降臨トリガー -->
+                    <div id="descend-bar" class="descend-bar" style="display:none;">
+                        <span>🚨 街が急成長してパケット渋滞＆レジ行列異常が発生！地上へ降臨してバグを撃破せよ！</span>
+                        <button type="button" class="btn-descend lego-pulse-guide" onclick="startGroundBattle()">⚔️ 地上へ降臨する（シームレス戦）</button>
+                    </div>
+
+                    <!-- ⏳ クロノ・トリガー風シームレス地上バグ迎撃パネル（画面切替なしでその場に展開！） -->
+                    <div id="ground-battle-box" class="ground-battle-box" style="display:none;">
+                        <div class="gb-head">
+                            <span id="gb-stage-badge">⚔️ 地上緊急対応 1 / 3</span>
+                            <span class="gb-tag">CHRONO SEAMLESS BATTLE</span>
+                        </div>
+                        <h3 id="gb-title" class="gb-title">バグタイトル</h3>
+                        <p id="gb-prompt" class="gb-prompt"></p>
+                        <div id="gb-visual" class="gb-visual"></div>
+                        <div id="gb-opts" class="gb-opts"></div>
+                        <div id="gb-fb" class="gb-fb"></div>
+                    </div>
+                </div>
+
+                <!-- 右端：シムシティ風 RCI 3本リアルタイム需要メーター -->
+                <aside class="rci-dock">
+                    <div class="pal-title">📊 RCI 健全度</div>
+                    <div class="rci-bars">
+                        <div class="rci-col">
+                            <span class="rci-val mono" id="rci-r-val">30%</span>
+                            <div class="rci-track"><div class="rci-fill fill-r" id="rci-r-fill" style="height:30%;"></div></div>
+                            <span class="rci-lbl">R<small>通信</small></span>
+                        </div>
+                        <div class="rci-col">
+                            <span class="rci-val mono" id="rci-c-val">25%</span>
+                            <div class="rci-track"><div class="rci-fill fill-c" id="rci-c-fill" style="height:25%;"></div></div>
+                            <span class="rci-lbl">C<small>行列</small></span>
+                        </div>
+                        <div class="rci-col">
+                            <span class="rci-val mono" id="rci-i-val">20%</span>
+                            <div class="rci-track"><div class="rci-fill fill-i" id="rci-i-fill" style="height:20%;"></div></div>
+                            <span class="rci-lbl">I<small>保安</small></span>
+                        </div>
+                    </div>
+                    <div class="rci-goal">🎯 目標：全指標 80%以上</div>
+                    <div id="rci-detail" class="rci-detail"></div>
+                </aside>
+            </div>
+        </section>
+
+        <!-- ==================== クリア画面 ==================== -->
+        <section id="screen-clear" class="screen">
+            <div class="sim-card">
+                <div class="sim-ribbon">MEGA CITY ACHIEVED // ZERO CONGESTION &amp; ZERO BUGS</div>
+                <div class="hero-media-wrap">
+                    <img src="./clear_sim.jpg" alt="メガシティ達成（でもベンチで虚無顔）" class="hero-img">
+                </div>
+                <div class="mutter-box">
+                    <span class="mutter-tag">👑 虚無ちくわ市長のメガシティ宣言</span>
+                    <p>「通信遅延もレジ行列もDDoSバグも全部解決したちく…市民の拍手より公園のベンチで14時間寝たいちく…」</p>
+                </div>
+                <div class="clear-btn-row">
+                    <button type="button" class="btn-sim-tool pink" onclick="examModal.open()">📝 共通テスト演習(6問)に挑戦</button>
+                    <button type="button" class="btn-sim-tool gold" onclick="openCramPoster()">📱 9:16 スマホ直前カンペPNG</button>
+                    <button type="button" class="btn-sim-tool" onclick="restartAll()">🔁 最初から街をつくる</button>
+                </div>
+                <div id="passcode-slot"></div>
+            </div>
+        </section>
+    </main>
+
+    <script src="./lego-audio.js"></script>
+    <script src="./lego-ui.js"></script>
+    <script src="./lego-calc.js"></script>
+    <script src="./main.js"></script>
+</body>
+</html>
