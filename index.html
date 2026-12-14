@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@600;800&family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="./lego-base.css">
+    <link rel="stylesheet" href="./lego-pixel-world.css">
     <link rel="stylesheet" href="./style.css">
 </head>
 <body class="sim-body">
@@ -46,56 +47,68 @@
 
         <!-- ==================== 街づくり＆シームレス地上戦画面 ==================== -->
         <section id="screen-play" class="screen">
-            <div class="sim-topbar">
-                <span class="sim-pill gold">💰 残り予算：<strong id="sim-budget" class="mono">500</strong> G</span>
-                <span class="sim-pill cyan">👥 市民人口：<strong id="sim-pop" class="mono">1,200</strong> 人</span>
-                <span class="sim-pill green" id="sim-phase-pill">☁️ PHASE 1：上空マップ設計</span>
-                <button type="button" class="btn-sim-tool" onclick="resetCityGrid()">↺ 街をリセット</button>
+            <div class="lpw-world-tabs" aria-label="シムちくわワールド操作タブ">
+                <button type="button" class="lpw-wtab active" id="tab-sim-sky" onclick="focusSimPhase('sky')">
+                    <span>☁️ W1: ちくわ都市マップ</span>
+                    <span class="lpw-wtab-badge" id="tab-rci-badge">設計中</span>
+                </button>
+                <button type="button" class="lpw-wtab" id="tab-sim-ground" onclick="focusSimPhase('ground')">
+                    <span>⚔️ W2: 地上バグ迎撃</span>
+                    <span class="lpw-wtab-badge" id="tab-ground-badge">0/3</span>
+                </button>
+                <button type="button" class="lpw-wtab" onclick="examModal.open()">
+                    <span>📝 W3: 共通テスト演習(6問)</span>
+                </button>
+                <button type="button" class="lpw-wtab" onclick="toraModal.open()">
+                    <span>📘 虎の巻</span>
+                </button>
+                <button type="button" class="lpw-wtab" onclick="LegoCalc.toggle()">
+                    <span>🧮 電卓</span>
+                </button>
+                <button type="button" class="lpw-wtab" onclick="resetCityGrid()">
+                    <span>↺ リセット</span>
+                </button>
             </div>
 
-            <div class="sim-workspace">
-                <!-- 左端：シムシティ風ツールパレット -->
-                <aside class="tool-palette">
-                    <div class="pal-title">🛠️ 建築パレット</div>
-                    <button type="button" class="pal-btn active" data-tool="router" onclick="selectTool('router')">
-                        <span class="pal-ico">📡</span>
-                        <div><strong>ルータ</strong><small>100G / 遅延改善+28</small></div>
-                    </button>
-                    <button type="button" class="pal-btn" data-tool="server" onclick="selectTool('server')">
-                        <span class="pal-ico">🖥️</span>
-                        <div><strong>並列サーバー</strong><small>150G / 遅延+18・処理+24</small></div>
-                    </button>
-                    <button type="button" class="pal-btn" data-tool="shop" onclick="selectTool('shop')">
-                        <span class="pal-ico">🏪</span>
-                        <div><strong>コンビニ窓口</strong><small>120G / 行列解消+32</small></div>
-                    </button>
-                    <button type="button" class="pal-btn" data-tool="fw" onclick="selectTool('fw')">
-                        <span class="pal-ico">🛡️</span>
-                        <div><strong>ファイアウォール</strong><small>100G / 保安・満足+35</small></div>
-                    </button>
-                    <button type="button" class="pal-btn pal-erase" data-tool="erase" onclick="selectTool('erase')">
-                        <span class="pal-ico">🚧</span>
-                        <div><strong>撤去(返金)</strong><small>予算を全額戻す</small></div>
-                    </button>
-                </aside>
-
-                <!-- 中央：街グリッド ＆ クロノ風シームレス地上戦パネル -->
-                <div class="city-center">
-                    <div class="mutter-box compact">
-                        <span class="mutter-tag">🍌 バナナ都市計画技師のレポート</span>
-                        <p id="advisor-msg">「左のパレットから施設を選んで下の空き地をタップ！右の <strong>R(通信)・C(行列)・I(保安)</strong> をぜんぶ <strong>80%以上</strong> にしよう！」</p>
+            <div class="lpw-shell is-balanced">
+                <!-- 左カラム：SFC金鋲額縁 16-bit都市ワールドCanvas ＋ 下部SFC HUD -->
+                <div class="lpw-map-stage">
+                    <div class="lpw-canvas-wrap">
+                        <canvas id="sim-world-canvas" class="lpw-canvas" width="668" height="428" aria-label="16-bit シムちくわアイランド都市マップ"></canvas>
                     </div>
 
-                    <div id="city-grid" class="city-grid" aria-label="街づくりマップ"></div>
-
-                    <!-- ⚔️ アクトレイザー地上降臨トリガー -->
-                    <div id="descend-bar" class="descend-bar" style="display:none;">
-                        <span>🚨 街が急成長してパケット渋滞＆レジ行列異常が発生！地上へ降臨してバグを撃破せよ！</span>
-                        <button type="button" class="btn-descend lego-pulse-guide" onclick="startGroundBattle()">⚔️ 地上へ降臨する（シームレス戦）</button>
+                    <div class="lpw-bottom-hud">
+                        <div class="lpw-hud-main">
+                            <div class="lpw-hud-world">
+                                <span class="lpw-hud-wname" id="sim-phase-pill">SIM-CHIKUWA W1 // SKY DESIGN</span>
+                                <span class="lpw-hud-star">👥 人口 <strong id="sim-pop" class="mono">1,200</strong>人</span>
+                            </div>
+                            <div class="lpw-hud-meter">
+                                <span class="lpw-hud-diamonds" id="hud-rci-diamonds">◆◇◇◇◇ NEED 80%</span>
+                                <span class="lpw-hud-score" id="hud-rci-avg">AVG 25%</span>
+                            </div>
+                            <div class="lpw-hud-right-meta">
+                                <span class="lpw-hud-coin">💰 <strong id="sim-budget" class="mono">500</strong>G</span>
+                                <span class="lpw-hud-sub" id="hud-built-cnt">建設 0 / 20</span>
+                            </div>
+                        </div>
+                        <div class="lpw-hud-slots">
+                            <div class="lpw-hud-slot" id="hud-slot-r"><span>R通信</span><strong id="hud-slot-r-v">30%</strong></div>
+                            <div class="lpw-hud-slot" id="hud-slot-c"><span>C行列</span><strong id="hud-slot-c-v">25%</strong></div>
+                            <div class="lpw-hud-slot" id="hud-slot-i"><span>I保安</span><strong id="hud-slot-i-v">20%</strong></div>
+                        </div>
                     </div>
 
-                    <!-- ⏳ クロノ・トリガー風シームレス地上バグ迎撃パネル（画面切替なしでその場に展開！） -->
-                    <div id="ground-battle-box" class="ground-battle-box" style="display:none;">
+                    <details class="sim-legacy-details">
+                        <summary>📋 24区画パネル一覧（テキスト確認・クリック併用）</summary>
+                        <div id="city-grid" class="city-grid" aria-label="街づくりマップ一覧"></div>
+                    </details>
+                </div>
+
+                <!-- 右カラム：SFC濃紺×二重金枠 QUEST・建築・地上戦・相棒 -->
+                <aside class="lpw-side-col">
+                    <!-- ⏳ シームレス地上戦パネル（地上降臨時に展開） -->
+                    <div id="ground-battle-box" class="ground-battle-box lpw-sfc-card" style="display:none;">
                         <div class="gb-head">
                             <span id="gb-stage-badge">⚔️ 地上緊急対応 1 / 3</span>
                             <span class="gb-tag">CHRONO SEAMLESS BATTLE</span>
@@ -106,30 +119,83 @@
                         <div id="gb-opts" class="gb-opts"></div>
                         <div id="gb-fb" class="gb-fb"></div>
                     </div>
-                </div>
 
-                <!-- 右端：シムシティ風 RCI 3本リアルタイム需要メーター -->
-                <aside class="rci-dock">
-                    <div class="pal-title">📊 RCI 健全度</div>
-                    <div class="rci-bars">
-                        <div class="rci-col">
-                            <span class="rci-val mono" id="rci-r-val">30%</span>
-                            <div class="rci-track"><div class="rci-fill fill-r" id="rci-r-fill" style="height:30%;"></div></div>
-                            <span class="rci-lbl">R<small>通信</small></span>
+                    <!-- ① SFC QUEST＆建築＆RCIカード -->
+                    <div class="lpw-sfc-card">
+                        <div class="lpw-quest-head">
+                            <span class="lpw-quest-label">🌐 SKY DESIGN QUEST</span>
+                            <span class="lpw-reward-pill">🎯 全指標 80%以上で出撃</span>
                         </div>
-                        <div class="rci-col">
-                            <span class="rci-val mono" id="rci-c-val">25%</span>
-                            <div class="rci-track"><div class="rci-fill fill-c" id="rci-c-fill" style="height:25%;"></div></div>
-                            <span class="rci-lbl">C<small>行列</small></span>
+
+                        <div class="sim-pal-grid">
+                            <button type="button" class="pal-btn active" data-tool="router" onclick="selectTool('router')">
+                                <span class="pal-ico">📡</span>
+                                <div><strong>ルータ</strong><small>100G / R+28</small></div>
+                            </button>
+                            <button type="button" class="pal-btn" data-tool="server" onclick="selectTool('server')">
+                                <span class="pal-ico">🖥️</span>
+                                <div><strong>サーバー</strong><small>150G / R+18 C+24</small></div>
+                            </button>
+                            <button type="button" class="pal-btn" data-tool="shop" onclick="selectTool('shop')">
+                                <span class="pal-ico">🏪</span>
+                                <div><strong>コンビニ窓口</strong><small>120G / C+32</small></div>
+                            </button>
+                            <button type="button" class="pal-btn" data-tool="fw" onclick="selectTool('fw')">
+                                <span class="pal-ico">🛡️</span>
+                                <div><strong>FW防壁</strong><small>100G / I+35</small></div>
+                            </button>
+                            <button type="button" class="pal-btn pal-erase sim-pal-full" data-tool="erase" onclick="selectTool('erase')">
+                                <span class="pal-ico">🚧</span>
+                                <div><strong>撤去（予算を全額返金）</strong><small>空き地に戻す</small></div>
+                            </button>
                         </div>
-                        <div class="rci-col">
-                            <span class="rci-val mono" id="rci-i-val">20%</span>
-                            <div class="rci-track"><div class="rci-fill fill-i" id="rci-i-fill" style="height:20%;"></div></div>
-                            <span class="rci-lbl">I<small>保安</small></span>
+
+                        <!-- RCI リアルタイム3本メーター -->
+                        <div class="rci-compact-box">
+                            <div class="rci-bars">
+                                <div class="rci-col">
+                                    <span class="rci-val mono" id="rci-r-val">30%</span>
+                                    <div class="rci-track"><div class="rci-fill fill-r" id="rci-r-fill" style="height:30%;"></div></div>
+                                    <span class="rci-lbl">R<small>通信</small></span>
+                                </div>
+                                <div class="rci-col">
+                                    <span class="rci-val mono" id="rci-c-val">25%</span>
+                                    <div class="rci-track"><div class="rci-fill fill-c" id="rci-c-fill" style="height:25%;"></div></div>
+                                    <span class="rci-lbl">C<small>行列</small></span>
+                                </div>
+                                <div class="rci-col">
+                                    <span class="rci-val mono" id="rci-i-val">20%</span>
+                                    <div class="rci-track"><div class="rci-fill fill-i" id="rci-i-fill" style="height:20%;"></div></div>
+                                    <span class="rci-lbl">I<small>保安</small></span>
+                                </div>
+                            </div>
+                            <div id="rci-detail" class="rci-detail"></div>
+                        </div>
+
+                        <!-- ⚔️ 地上降臨トリガー -->
+                        <div id="descend-bar" class="descend-bar" style="display:none;">
+                            <span>🚨 街が急成長！地上へ降臨してパケット＆レジバグを撃破せよ！</span>
+                            <button type="button" class="lpw-launch-btn is-pulse" onclick="startGroundBattle()">⚔️ 地上へ降臨する（シームレス戦）</button>
                         </div>
                     </div>
-                    <div class="rci-goal">🎯 目標：全指標 80%以上</div>
-                    <div id="rci-detail" class="rci-detail"></div>
+
+                    <!-- ② 冒険メッセージカード -->
+                    <div class="lpw-msg-card">
+                        <div class="lpw-msg-head">💬 🍌 バナナ都市計画技師レポート</div>
+                        <div class="lpw-msg-body" id="advisor-msg">左上の空き地をタップして建設しよう！R(通信)・C(行列)・I(保安)を全部80%以上にすると地上決戦だバナ！</div>
+                    </div>
+
+                    <!-- ③ インライン相棒カード -->
+                    <div class="lpw-partner-card">
+                        <div class="lpw-partner-lcd" title="クリックでなでる">
+                            <canvas id="sim-partner-cv" width="38" height="38"></canvas>
+                        </div>
+                        <div class="lpw-partner-meta">
+                            <div class="lpw-partner-name">🍢 相棒：虚無ちくわ市長</div>
+                            <div class="lpw-partner-sub" id="sim-partner-sub">Lv.1 ♥ 0</div>
+                        </div>
+                        <button type="button" class="lpw-pet-btn" id="sim-partner-pet">♥ なでる</button>
+                    </div>
                 </aside>
             </div>
         </section>
@@ -157,6 +223,7 @@
 
     <script src="./lego-audio.js"></script>
     <script src="./lego-ui.js"></script>
+    <script src="./lego-pixel-world.js"></script>
     <script src="./lego-calc.js"></script>
     <script src="./main.js"></script>
 </body>

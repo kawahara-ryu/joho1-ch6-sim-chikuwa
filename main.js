@@ -7,6 +7,43 @@ const PASSCODE = '上空で街を設計し地上で渋滞とバグを直した�
 const sound = new LegoSoundEngine();
 let toraModal = null;
 let examModal = null;
+let simWorldMap = null;
+let simPartner = null;
+let groundActive = false;
+
+const TOOL_SPRITES = {
+    router: 'tower',
+    server: 'server',
+    shop: 'shop',
+    fw: 'castle'
+};
+
+const FIXED_SPRITES = {
+    0: 'house',
+    5: 'school',
+    18: 'office',
+    23: 'shop'
+};
+
+const SIM_MAP_GRID = [
+    '~~............~~',
+    '~.-++++++++++-.~',
+    '~.|..........|.~',
+    '~.|..........|.~',
+    '~-+----------+-~',
+    '~.|..........|.~',
+    '~.|..........|.~',
+    '~.|..........|.~',
+    '~.-++++++++++-.~',
+    '~~............~~'
+];
+
+const SIM_DECOS = [
+    { col: 0, row: 1, sprite: 'palm' },
+    { col: 15, row: 1, sprite: 'palm' },
+    { col: 0, row: 8, sprite: 'kyomuhill' },
+    { col: 15, row: 8, sprite: 'flower' }
+];
 
 const TOOLS = {
     router: { ico: '📡', label: 'ルータ', cost: 100, r: 28, c: 0, i: 6 },
@@ -62,11 +99,146 @@ const GROUND_BATTLES = [
     }
 ];
 
+function focusSimPhase(mode) {
+    sound.playClick();
+    const skyTab = document.getElementById('tab-sim-sky');
+    const grTab = document.getElementById('tab-sim-ground');
+    if (skyTab) skyTab.classList.toggle('active', mode === 'sky');
+    if (grTab) grTab.classList.toggle('active', mode === 'ground');
+    if (mode === 'ground' && skyCleared && !groundActive) {
+        startGroundBattle();
+    }
+}
+
 function showScreen(id) {
     document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
     const el = document.getElementById(id);
     if (el) el.classList.add('active');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (simWorldMap) simWorldMap.render();
+}
+
+function initSimWorld() {
+    if (!window.LegoPixelWorld) return;
+    if (!simWorldMap) {
+        simWorldMap = LegoPixelWorld.createWorldCanvas('sim-world-canvas', {
+            biome: 'island',
+            cols: 16,
+            rows: 10,
+            tile: 40,
+            frame: 14,
+            grid: SIM_MAP_GRID,
+            decorations: SIM_DECOS,
+            bannerText: 'W1: ちくわアイランド (空きマスをタップで建設)',
+            onCellClick: (cell) => {
+                if (typeof cell.idx === 'number') clickTile(cell.idx);
+            }
+        });
+    }
+    if (!simPartner) {
+        simPartner = LegoPixelWorld.bindInlinePartner({
+            canvasId: 'sim-partner-cv',
+            petBtnId: 'sim-partner-pet',
+            msgElId: 'advisor-msg',
+            subElId: 'sim-partner-sub',
+            charKey: 'chikuwa',
+            storageKey: 'sim_chikuwa_hearts_v1',
+            quotes: [
+                'ちくわの穴のようにパケットもスイスイ通すちく〜！',
+                'なでなで感謝ちく！予算500GでRCI全部80%目指すちく！',
+                'ルータ(R)・コンビニ(C)・FW(I)のバランスが命だぞちく！'
+            ],
+            soundGetter: () => sound
+        });
+    }
+}
+
+function syncSimWorldCanvas(r, c, i, builtCnt) {
+    if (!simWorldMap) return;
+    const cells = [];
+    for (let idx = 0; idx < 24; idx++) {
+        const gx = idx % 6;
+        const gy = Math.floor(idx / 6);
+        const col = 2 + gx * 2;
+        const row = 1 + gy * 2;
+        const fixed = FIXED_TILES[idx];
+        const builtKey = grid[idx];
+
+        let sprite = null;
+        let label = '';
+        let badge = '';
+        let badgeColor = '#7DD3FC';
+        let borderColor = 'rgba(255, 255, 255, 0.28)';
+        let bgTint = 'rgba(15, 23, 42, 0.16)';
+        let labelColor = '#F8FAFC';
+
+        if (fixed) {
+            sprite = FIXED_SPRITES[idx] || 'house';
+            label = fixed.label;
+            badge = '固定';
+            badgeColor = '#FEF08A';
+            borderColor = 'rgba(250, 204, 21, 0.65)';
+            bgTint = 'rgba(250, 204, 21, 0.1)';
+        } else if (builtKey) {
+            sprite = TOOL_SPRITES[builtKey] || 'tower';
+            label = TOOLS[builtKey].label;
+            badge = TOOLS[builtKey].cost + 'G';
+            badgeColor = '#86EFAC';
+            borderColor = '#22D3EE';
+            bgTint = 'rgba(34, 211, 238, 0.16)';
+        } else {
+            label = '空き地';
+            labelColor = 'rgba(226, 232, 240, 0.65)';
+        }
+
+        cells.push({
+            idx,
+            col,
+            row,
+            colSpan: 2,
+            rowSpan: 2,
+            scale: 4,
+            sprite,
+            label,
+            labelColor,
+            badge,
+            badgeColor,
+            borderColor,
+            bgTint,
+            bob: Boolean(builtKey)
+        });
+    }
+
+    const actors = [
+        { id: 'mayor', sprite: 'chikuwa', col: 1, row: 4, targetCol: 1, targetRow: 4, scale: 2, bubble: groundActive ? '緊急戦!' : '市長' },
+        { id: 'engineer', sprite: 'banana', col: 14, row: 4, targetCol: 14, targetRow: 4, scale: 2 }
+    ];
+    if (r >= 60) {
+        actors.push({ id: 'pkt1', sprite: 'packet', col: 3 + (builtCnt % 8), row: 4, targetCol: 12, targetRow: 4, scale: 2 });
+    }
+    if (c >= 60) {
+        actors.push({ id: 'car1', sprite: 'truck', col: 5, row: 8, targetCol: 11, targetRow: 8, scale: 2 });
+    }
+    if (groundActive) {
+        actors.push({ id: 'boss', sprite: 'bug_king', col: 7, row: 3, targetCol: 7, targetRow: 3, scale: 3, bubble: 'ﾊﾞｸﾞ!' });
+    }
+
+    const streams = [];
+    if (r >= 60) {
+        streams.push({ fromCol: 2, fromRow: 1, toCol: 13, toRow: 1, color: '#22D3EE' });
+        streams.push({ fromCol: 2, fromRow: 7, toCol: 13, toRow: 7, color: '#FACC15' });
+    }
+
+    simWorldMap.setConfig({
+        biome: groundActive ? 'network' : 'island',
+        cells,
+        actors,
+        streams,
+        preserveActors: true,
+        bannerText: groundActive
+            ? `W2: 地上バグ迎撃戦 (${groundStep + 1}/${GROUND_BATTLES.length})`
+            : `W1: ちくわアイランド (R:${r}% C:${c}% I:${i}%)`
+    });
 }
 
 function startCity() {
@@ -93,13 +265,18 @@ function resetCityGrid() {
     budget = 500;
     grid = Array(24).fill(null);
     skyCleared = false;
+    groundActive = false;
     groundStep = 0;
     const gb = document.getElementById('ground-battle-box');
     const db = document.getElementById('descend-bar');
     if (gb) gb.style.display = 'none';
     if (db) db.style.display = 'none';
     const ph = document.getElementById('sim-phase-pill');
-    if (ph) ph.textContent = '☁️ PHASE 1：上空マップ設計';
+    if (ph) ph.textContent = 'SIM-CHIKUWA W1 // SKY DESIGN';
+    const skyTab = document.getElementById('tab-sim-sky');
+    const grTab = document.getElementById('tab-sim-ground');
+    if (skyTab) skyTab.classList.add('active');
+    if (grTab) grTab.classList.remove('active');
     renderCity();
 }
 
@@ -154,6 +331,23 @@ function renderCity() {
     setTxt('rci-r-val', `${r}%`);
     setTxt('rci-c-val', `${c}%`);
     setTxt('rci-i-val', `${i}%`);
+    setTxt('hud-slot-r-v', `${r}%`);
+    setTxt('hud-slot-c-v', `${c}%`);
+    setTxt('hud-slot-i-v', `${i}%`);
+    setTxt('hud-built-cnt', `建設 ${builtCnt} / 20`);
+
+    const avg = Math.round((r + c + i) / 3);
+    const filledDiamonds = Math.min(5, Math.floor(avg / 20));
+    setTxt('hud-rci-diamonds', '◆'.repeat(filledDiamonds) + '◇'.repeat(5 - filledDiamonds) + (r >= 80 && c >= 80 && i >= 80 ? ' READY!' : ' NEED 80%'));
+    setTxt('hud-rci-avg', `AVG ${avg}%`);
+    setTxt('tab-rci-badge', `${avg}%`);
+
+    const toggleLit = (id, ok) => { const el = document.getElementById(id); if (el) el.classList.toggle('lit', ok); };
+    toggleLit('hud-slot-r', r >= 80);
+    toggleLit('hud-slot-c', c >= 80);
+    toggleLit('hud-slot-i', i >= 80);
+
+    syncSimWorldCanvas(r, c, i, builtCnt);
 
     const setH = (id, v) => { const el = document.getElementById(id); if (el) el.style.height = `${v}%`; };
     setH('rci-r-fill', r);
@@ -204,14 +398,20 @@ function renderCity() {
 
 function startGroundBattle() {
     sound.playAlert();
+    groundActive = true;
     groundStep = 0;
     const db = document.getElementById('descend-bar');
     const gb = document.getElementById('ground-battle-box');
     const ph = document.getElementById('sim-phase-pill');
+    const skyTab = document.getElementById('tab-sim-sky');
+    const grTab = document.getElementById('tab-sim-ground');
     if (db) db.style.display = 'none';
     if (gb) gb.style.display = 'block';
-    if (ph) ph.textContent = '⚔️ PHASE 2：地上シームレス戦';
+    if (ph) ph.textContent = 'SIM-CHIKUWA W2 // GROUND BATTLE';
+    if (skyTab) skyTab.classList.remove('active');
+    if (grTab) grTab.classList.add('active');
     renderGroundBattle();
+    renderCity();
 }
 
 function renderGroundBattle() {
@@ -222,6 +422,7 @@ function renderGroundBattle() {
     }
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
     setTxt('gb-stage-badge', `⚔️ 地上緊急対応 ${groundStep + 1} / ${GROUND_BATTLES.length}`);
+    setTxt('tab-ground-badge', `${groundStep}/${GROUND_BATTLES.length}`);
     setTxt('gb-title', q.title);
     const pr = document.getElementById('gb-prompt');
     const vis = document.getElementById('gb-visual');
@@ -377,5 +578,6 @@ document.addEventListener('DOMContentLoaded', () => {
         questions: EXAM_QUESTIONS,
         soundEngine: sound
     });
+    initSimWorld();
     renderCity();
 });

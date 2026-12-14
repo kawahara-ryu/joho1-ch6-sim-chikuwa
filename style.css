@@ -63,16 +63,16 @@ body.sim-body {
 .btn-sim-tool.pink { border-color: var(--pink); background: rgba(251, 113, 133, 0.2); }
 .btn-sim-tool.gold { border-color: var(--gold); background: rgba(250, 204, 21, 0.18); color: #FEF08A; }
 
-.sim-main { max-width: 1040px; margin: 0 auto; padding: 14px 12px 54px; }
+.sim-main { max-width: 1180px; margin: 0 auto; padding: 14px 12px 54px; }
 .screen { display: none; }
 .screen.active { display: block; }
 
 .sim-card {
-    background: var(--panel);
-    border: 2px solid var(--mint);
+    background: linear-gradient(180deg, #132352 0%, #0A1330 100%);
+    border: 2px solid var(--gold);
     border-radius: 16px;
     padding: 16px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    box-shadow: inset 0 0 0 2px #050914, inset 0 0 0 3.5px rgba(250, 204, 21, 0.36), 0 12px 32px rgba(0, 0, 0, 0.55);
 }
 
 .sim-ribbon {
@@ -183,26 +183,55 @@ body.sim-body {
     margin-bottom: 8px;
     text-align: center;
 }
+.sim-pal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    margin-bottom: 10px;
+}
+.sim-pal-full { grid-column: 1 / -1; }
 .pal-btn {
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px;
-    margin-bottom: 6px;
+    gap: 7px;
+    padding: 7px 8px;
     border-radius: 10px;
-    border: 2px solid #254663;
-    background: #132B40;
+    border: 1.5px solid #2C4E78;
+    background: rgba(11, 22, 54, 0.92);
     color: #FFFFFF;
     text-align: left;
     cursor: pointer;
     font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease;
 }
-.pal-btn.active { border-color: var(--gold); background: rgba(250, 204, 21, 0.16); }
-.pal-btn.pal-erase.active { border-color: var(--pink); background: rgba(251, 113, 133, 0.18); }
-.pal-ico { font-size: 1.35rem; flex-shrink: 0; }
-.pal-btn strong { display: block; font-size: 0.8rem; }
-.pal-btn small { display: block; font-size: 0.67rem; color: #CBD5E1; }
+.pal-btn.active { border-color: var(--gold); background: rgba(250, 204, 21, 0.18); box-shadow: 0 0 12px rgba(250, 204, 21, 0.25); }
+.pal-btn.pal-erase.active { border-color: var(--pink); background: rgba(251, 113, 133, 0.2); }
+.pal-ico { font-size: 1.25rem; flex-shrink: 0; }
+.pal-btn strong { display: block; font-size: 0.78rem; line-height: 1.2; }
+.pal-btn small { display: block; font-size: 0.65rem; color: #BAE6FD; }
+
+.rci-compact-box {
+    background: rgba(6, 12, 28, 0.8);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 11px;
+    padding: 9px 10px;
+}
+
+.sim-legacy-details {
+    margin-top: 9px;
+    background: rgba(7, 13, 32, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 10px;
+    padding: 6px 10px;
+}
+.sim-legacy-details summary {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #93C5FD;
+    cursor: pointer;
+}
+.sim-legacy-details[open] summary { margin-bottom: 8px; }
 
 /* 街グリッド (6×4) */
 .city-grid {
@@ -247,13 +276,13 @@ body.sim-body {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
-.rci-col { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rci-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
 .rci-val { font-size: 0.72rem; font-weight: 900; color: #FFFFFF; }
 .rci-track {
-    width: 26px;
-    height: 135px;
+    width: 24px;
+    height: 76px;
     border-radius: 8px;
     background: #08121B;
     border: 1.5px solid #335D80;
@@ -266,8 +295,8 @@ body.sim-body {
 .fill-r { background: linear-gradient(0deg, #0284C7, #22D3EE); }
 .fill-c { background: linear-gradient(0deg, #059669, #10B981); }
 .fill-i { background: linear-gradient(0deg, #D97706, #FACC15); }
-.rci-lbl { font-weight: 900; font-size: 0.82rem; text-align: center; line-height: 1.1; }
-.rci-lbl small { display: block; font-size: 0.64rem; color: var(--muted); }
+.rci-lbl { font-weight: 900; font-size: 0.78rem; text-align: center; line-height: 1.1; }
+.rci-lbl small { display: block; font-size: 0.62rem; color: var(--muted); }
 .rci-goal {
     text-align: center;
     padding: 5px;
@@ -278,7 +307,15 @@ body.sim-body {
     font-weight: 900;
     margin-bottom: 6px;
 }
-.rci-detail { font-size: 0.72rem; line-height: 1.5; color: #CBD5E1; }
+.rci-detail {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    color: #CBD5E1;
+}
 
 /* アクトレイザー降臨＆シームレス地上戦 */
 .descend-bar {
