@@ -462,6 +462,15 @@
                 }
             }
 
+            // 2.5 時間帯ライティングオーバーレイ (evening: 夕焼け / night: 夜景ネオン)
+            if (cfg.timeOfDay === 'evening') {
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.22)';
+                ctx.fillRect(F, F, W - F * 2, H - F * 2);
+            } else if (cfg.timeOfDay === 'night') {
+                ctx.fillStyle = 'rgba(10, 16, 48, 0.42)';
+                ctx.fillRect(F, F, W - F * 2, H - F * 2);
+            }
+
             // 3. 通電/通信ストリームライン (光ドットアニメ)
             (cfg.streams || []).forEach((st) => {
                 const x1 = F + (st.fromCol + 0.5) * T;
@@ -523,9 +532,29 @@
                     ctx.fillStyle = cell.bgTint;
                     ctx.fillRect(cx, cy, cw, ch);
                 }
+                if (cell.shieldAura) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(34, 211, 238, 0.22)';
+                    ctx.fillRect(cx + 1, cy + 1, cw - 2, ch - 2);
+                    ctx.strokeStyle = tick % 2 === 0 ? '#22D3EE' : '#A5F3FC';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(cx + 3, cy + 3, cw - 6, ch - 6);
+                    ctx.restore();
+                }
                 ctx.strokeStyle = isHover ? '#FACC15' : (cell.borderColor || 'rgba(255, 255, 255, 0.36)');
                 ctx.lineWidth = (cell.highlight || isHover) ? 3 : 1.5;
                 ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+
+                if (cell.pulseGuide) {
+                    ctx.save();
+                    ctx.fillStyle = tick % 2 === 0 ? 'rgba(250, 204, 21, 0.22)' : 'rgba(250, 204, 21, 0.09)';
+                    ctx.fillRect(cx + 2, cy + 2, cw - 4, ch - 4);
+                    ctx.strokeStyle = tick % 2 === 0 ? '#FEF08A' : '#FACC15';
+                    ctx.lineWidth = 2.5;
+                    ctx.setLineDash([5, 3]);
+                    ctx.strokeRect(cx + 2, cy + 2, cw - 4, ch - 4);
+                    ctx.restore();
+                }
 
                 if (cell.sprite) {
                     const pxScale = cell.scale || spritePx;
@@ -538,6 +567,19 @@
                     });
                 }
 
+                if (cell.queueDots && cell.queueDots > 0) {
+                    const cnt = Math.min(6, cell.queueDots);
+                    const startQx = cx + 4;
+                    const qy = cy + ch - 23;
+                    for (let qi = 0; qi < cnt; qi++) {
+                        const qx = startQx + qi * 8;
+                        ctx.fillStyle = '#0B0F19';
+                        ctx.fillRect(qx, qy, 6, 7);
+                        ctx.fillStyle = qi % 2 === 0 ? '#FACC15' : '#38BDF8';
+                        ctx.fillRect(qx + 1, qy + 1, 4, 5);
+                    }
+                }
+
                 if (cell.badge) {
                     ctx.font = 'bold 10px "JetBrains Mono", monospace';
                     ctx.textAlign = 'left';
@@ -546,6 +588,22 @@
                     ctx.fillRect(cx + 2, cy + 2, bw, 14);
                     ctx.fillStyle = cell.badgeColor || '#22D3EE';
                     ctx.fillText(cell.badge, cx + 6, cy + 12);
+                }
+
+                if (cell.alertText) {
+                    ctx.font = 'bold 10px "M PLUS Rounded 1c", sans-serif';
+                    ctx.textAlign = 'center';
+                    const aw = Math.min(cw + 12, ctx.measureText(cell.alertText).width + 10);
+                    const ax = cx + (cw - aw) / 2;
+                    const ay = cy - 4;
+                    drawRoundRect(ctx, ax, ay, aw, 15, 5);
+                    ctx.fillStyle = cell.alertBg || '#EF4444';
+                    ctx.fill();
+                    ctx.strokeStyle = '#0B0F19';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                    ctx.fillStyle = cell.alertColor || '#FFFFFF';
+                    ctx.fillText(cell.alertText, cx + cw / 2, ay + 11);
                 }
 
                 if (cell.label) {

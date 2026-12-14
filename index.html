@@ -35,11 +35,11 @@
                 </div>
                 <div class="mutter-box">
                     <span class="mutter-tag">🍢 虚無ちくわ市長＆🍌 ボクバナナ技師のぼやき</span>
-                    <p>「上空からルータとレジを置いてRCIメーターを全部80%にしたら、地上に降りてパケット渋滞バグを3連撃破して帰るちく…」</p>
+                    <p>「住宅街は『電波が弱くて通信遅延』、駅前店は『16人待ちの大行列』、データ局は『サイバー攻撃中』…！<strong>置く場所（隣接シナジー）</strong>を考えて施設を建て、作った街でそのまま1日稼働テスト＆バグ迎撃するちく！」</p>
                 </div>
                 <div class="sim-intro-grid">
-                    <div class="si-box"><strong>☁️ 上空モード（シムシティ風）</strong><span>予算内でルータ・サーバー・レジ・FWを配置しRCI需要3指標を80%以上へ！</span></div>
-                    <div class="si-box"><strong>⚔️ 地上降臨（アクトレイザー×クロノ風）</strong><span>画面切替ゼロのシームレス緊急バトルで渋滞・待ち行列・外れ値バグを撃破！</span></div>
+                    <div class="si-box"><strong>① 場所シナジー配置（600G）</strong><span>幹線上のルータで冗長化・店近くのコンビニで行列分散・データ局隣のFWで防御バリア！置く場所で効果激変！</span></div>
+                    <div class="si-box"><strong>② 朝→夕→夜 稼働テスト＆事件</strong><span>作った街が実際に稼働！あなたの街で起きる落雷迂回＆待ち行列シミュレーションをデータで解決！</span></div>
                 </div>
                 <button type="button" class="btn-start lego-pulse-guide" onclick="startCity()">🏗️ ちくわ市長に就任して街をつくる！</button>
             </div>
@@ -88,7 +88,7 @@
                                 <span class="lpw-hud-score" id="hud-rci-avg">AVG 25%</span>
                             </div>
                             <div class="lpw-hud-right-meta">
-                                <span class="lpw-hud-coin">💰 <strong id="sim-budget" class="mono">500</strong>G</span>
+                                <span class="lpw-hud-coin">💰 <strong id="sim-budget" class="mono">600</strong>G</span>
                                 <span class="lpw-hud-sub" id="hud-built-cnt">建設 0 / 20</span>
                             </div>
                         </div>
@@ -124,29 +124,33 @@
                     <div class="lpw-sfc-card">
                         <div class="lpw-quest-head">
                             <span class="lpw-quest-label">🌐 SKY DESIGN QUEST</span>
-                            <span class="lpw-reward-pill">🎯 全指標 80%以上で出撃</span>
+                            <span class="lpw-reward-pill" id="sim-synergy-pill">⚡ シナジー 0個</span>
+                        </div>
+
+                        <div id="sim-step-guide" class="sim-step-guide">
+                            🎯 <strong>STEP 1</strong>：点滅中の空き地へ【📡ルータ】を置いて光回線を開通させよう！
                         </div>
 
                         <div class="sim-pal-grid">
                             <button type="button" class="pal-btn active" data-tool="router" onclick="selectTool('router')">
                                 <span class="pal-ico">📡</span>
-                                <div><strong>ルータ</strong><small>100G / R+28</small></div>
+                                <div><strong>ルータ</strong><small>100G / 幹線上+30</small></div>
                             </button>
                             <button type="button" class="pal-btn" data-tool="server" onclick="selectTool('server')">
                                 <span class="pal-ico">🖥️</span>
-                                <div><strong>サーバー</strong><small>150G / R+18 C+24</small></div>
+                                <div><strong>サーバー</strong><small>150G / 隣接高速化</small></div>
                             </button>
                             <button type="button" class="pal-btn" data-tool="shop" onclick="selectTool('shop')">
                                 <span class="pal-ico">🏪</span>
-                                <div><strong>コンビニ窓口</strong><small>120G / C+32</small></div>
+                                <div><strong>コンビニ窓口</strong><small>120G / 店近く+38</small></div>
                             </button>
                             <button type="button" class="pal-btn" data-tool="fw" onclick="selectTool('fw')">
                                 <span class="pal-ico">🛡️</span>
-                                <div><strong>FW防壁</strong><small>100G / I+35</small></div>
+                                <div><strong>FW防壁</strong><small>100G / 局・鯖隣+46</small></div>
                             </button>
                             <button type="button" class="pal-btn pal-erase sim-pal-full" data-tool="erase" onclick="selectTool('erase')">
                                 <span class="pal-ico">🚧</span>
-                                <div><strong>撤去（予算を全額返金）</strong><small>空き地に戻す</small></div>
+                                <div><strong>撤去（予算を全額返金）</strong><small>場所をやり直したい時に！</small></div>
                             </button>
                         </div>
 
@@ -172,10 +176,16 @@
                             <div id="rci-detail" class="rci-detail"></div>
                         </div>
 
+                        <!-- ▶️ 1日稼働テスト（朝→夕→夜） -->
+                        <div class="sim-day-box">
+                            <button type="button" id="btn-run-day-sim" class="btn-day-sim" onclick="runDaySimulation()">▶️ この街を1日稼働テスト（朝🌅→夕🌇→夜🌙）</button>
+                            <div id="sim-day-log" class="sim-day-log" style="display:none;"></div>
+                        </div>
+
                         <!-- ⚔️ 地上降臨トリガー -->
                         <div id="descend-bar" class="descend-bar" style="display:none;">
-                            <span>🚨 街が急成長！地上へ降臨してパケット＆レジバグを撃破せよ！</span>
-                            <button type="button" class="lpw-launch-btn is-pulse" onclick="startGroundBattle()">⚔️ 地上へ降臨する（シームレス戦）</button>
+                            <span>🚨 RCI80%達成！あなたの作った街で3大トラブルが発生！</span>
+                            <button type="button" class="lpw-launch-btn is-pulse" onclick="startGroundBattle()">⚔️ マイ都市トラブル迎撃戦へ！</button>
                         </div>
                     </div>
 
@@ -211,6 +221,7 @@
                     <span class="mutter-tag">👑 虚無ちくわ市長のメガシティ宣言</span>
                     <p>「通信遅延もレジ行列もDDoSバグも全部解決したちく…市民の拍手より公園のベンチで14時間寝たいちく…」</p>
                 </div>
+                <div id="city-grade-card" class="city-grade-card"></div>
                 <div class="clear-btn-row">
                     <button type="button" class="btn-sim-tool pink" onclick="examModal.open()">📝 共通テスト演習(6問)に挑戦</button>
                     <button type="button" class="btn-sim-tool gold" onclick="openCramPoster()">📱 9:16 スマホ直前カンペPNG</button>
