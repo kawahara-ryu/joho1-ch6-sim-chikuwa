@@ -1126,6 +1126,7 @@ const EXAM_Q6_BOX_SVG = `<div class="lego-exam-svg-wrap"><svg viewBox="0 0 600 1
 const EXAM_QUESTIONS = [
     {
         title: '問1：待ち行列グラフ(a)(b)の対応読取（教科書 図6準拠）',
+        conceptCard: {"img": "./card_simpson.jpg", "title": "⚾ 1コマ攻略：全体集計に騙されない「層別クロス集計」！", "caption": "全体と条件別で順位が逆転するシンプソンのパラドックスに気をつけよう！"},
         text: `到着時刻が <code>0, 10, 20, 50, 55</code> 秒、サービス時間が <code>30</code> 秒一定の5人の客を待ち行列シミュレーションした。上図(a)の緑の棒（待ち時間）から分かる<strong>下図(b)の「？区間（55〜60秒）」の待ち行列の長さ</strong>と<strong>5人の平均待ち時間</strong>の組合せとして正しいものはどれか？${EXAM_Q1_SVG}`,
         opts: [
             '？区間：3人 ／ 平均待ち時間：33秒',
@@ -1211,7 +1212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tabs: [
             {
                 label: '📊 待ち行列（図6の読み方）',
-                html: `<ul style="line-height:1.8; padding-left:18px;">
+                html: `<div class="lego-concept-card" style="margin-top:0;margin-bottom:8px;"><img src="./card_simpson.jpg" alt="⚾ 1コマ攻略：全体集計に騙されない「層別クロス集計」！" loading="lazy"><div class="lego-concept-meta"><h5>⚾ 1コマ攻略：全体集計に騙されない「層別クロス集計」！</h5><p>全体と条件別で順位が逆転するシンプソンのパラドックスに気をつけよう！</p></div></div><ul style="line-height:1.8; padding-left:18px;">
                     <li><strong>緑の棒 vs 白い棒</strong>：緑＝待ち時間、白＝サービス時間。各時刻の<strong>待ち行列の長さ</strong>は「緑の棒の数」だけを縦に数える！（白棒は含めない）</li>
                     <li><strong>ワークシート式</strong>：<code>E14 = IF(D14 >= H13, "あき", "待ち")</code>、<code>F14 = IF(E14 = "あき", D14, H13)</code></li>
                     <li><strong>フォーク並び</strong>：1列で待ち、最も早く空いたレジへ進む方式。</li>
